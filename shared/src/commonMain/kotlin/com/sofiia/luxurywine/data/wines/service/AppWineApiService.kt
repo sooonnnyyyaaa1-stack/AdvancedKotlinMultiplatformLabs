@@ -1,4 +1,4 @@
-package com.sofiia.luxurywine.data.wines
+package com.sofiia.luxurywine.data.wines.service
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
@@ -9,7 +9,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import com.sofiia.luxurywine.data.common.NetworkResult
+import com.sofiia.luxurywine.data.common.Result
 import com.sofiia.luxurywine.data.common.safeRequest
 import com.sofiia.luxurywine.data.wines.model.requests.NewWine
 import com.sofiia.luxurywine.data.wines.model.responses.DeletedWine
@@ -20,14 +20,14 @@ internal class AppWineApiService(
     private val client: HttpClient
 ) : WineApiService {
 
-    override suspend fun getAllWines(): NetworkResult<Wines> {
+    override suspend fun getAllWines(): Result<Wines> {
         return client.safeRequest {
             // raw.githubusercontent.com віддає файл як text/plain, тому тип не обмежуємо
             get(CATALOG_URL)
         }
     }
 
-    override suspend fun addWine(wine: NewWine): NetworkResult<Wine> {
+    override suspend fun addWine(wine: NewWine): Result<Wine> {
         return client.safeRequest {
             post("$BASE_URL$WINES_API/$ADD_WINE") {
                 contentType(ContentType.Application.Json)
@@ -36,7 +36,7 @@ internal class AppWineApiService(
         }
     }
 
-    override suspend fun updateWine(wine: Wine): NetworkResult<Wine> {
+    override suspend fun updateWine(wine: Wine): Result<Wine> {
         return client.safeRequest {
             put("$BASE_URL$WINES_API/${wine.id}") {
                 contentType(ContentType.Application.Json)
@@ -45,7 +45,7 @@ internal class AppWineApiService(
         }
     }
 
-    override suspend fun deleteWine(wineId: Int): NetworkResult<DeletedWine> {
+    override suspend fun deleteWine(wineId: Int): Result<DeletedWine> {
         return client.safeRequest {
             delete("$BASE_URL$WINES_API/$wineId") {
                 accept(ContentType.Application.Json)

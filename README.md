@@ -1,46 +1,36 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# Luxury Wine — Kotlin Multiplatform
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Лабораторні роботи з дисципліни «Кросплатформне програмування».
+Застосунок — каталог магазину колекційних вин та елітного алкоголю
+для Android, Desktop (JVM), Web (JS / Wasm) та iOS на Compose Multiplatform.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Архітектура
 
-### Running the apps
+```
+shared/src/commonMain/kotlin/com/sofiia/luxurywine/
+├── data/
+│   ├── common/Result.kt            — обгортка Success / Failure, map, safeRequest
+│   └── wines/
+│       ├── AppWineRepository.kt    — реалізація репозиторію
+│       ├── model/                  — моделі запитів і відповідей (Wine, NewWine, ...)
+│       └── service/                — Ktor-клієнт (GET / POST / PUT / DELETE)
+├── domain/wines/
+│   ├── WineRepository.kt           — інтерфейс репозиторію
+│   └── obtain | create | edit | remove — use case'и
+├── presentation/                   — MVI: AppAction → AppViewModel → AppState / AppEvent → AppScreen
+└── di/AppModule.kt                 — Koin
+```
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Дані
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+* Каталог вин лежить у репозиторії: [`api/wines.json`](api/wines.json).
+  Застосунок завантажує його по мережі з `raw.githubusercontent.com`.
+* Додавання, редагування та видалення надсилаються на тестовий сервер
+  [dummyjson.com](https://dummyjson.com/docs/products), який імітує збереження.
 
-### Running tests
+## Запуск
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
-
----
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
-
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+- Android: конфігурація `androidApp` в Android Studio або `./gradlew :androidApp:assembleDebug`
+- Desktop: `./gradlew :desktopApp:run`
+- Web (Wasm): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
+- iOS: відкрити `iosApp` у Xcode

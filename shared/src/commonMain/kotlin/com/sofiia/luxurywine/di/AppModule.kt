@@ -9,14 +9,18 @@ import io.ktor.http.ContentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import org.koin.plugin.module.dsl.viewModel
-import com.sofiia.luxurywine.data.wines.AppWineApiService
-import com.sofiia.luxurywine.data.wines.WineApiService
-import com.sofiia.luxurywine.domain.wines.AppWineRepository
+import com.sofiia.luxurywine.data.wines.AppWineRepository
+import com.sofiia.luxurywine.data.wines.service.AppWineApiService
+import com.sofiia.luxurywine.data.wines.service.WineApiService
 import com.sofiia.luxurywine.domain.wines.WineRepository
+import com.sofiia.luxurywine.domain.wines.create.CreateWineUseCase
+import com.sofiia.luxurywine.domain.wines.edit.EditWineUseCase
+import com.sofiia.luxurywine.domain.wines.obtain.ObtainWinesUseCase
+import com.sofiia.luxurywine.domain.wines.remove.RemoveWineUseCase
 import com.sofiia.luxurywine.presentation.AppViewModel
 
 val networkModule = module {
@@ -48,5 +52,9 @@ val networkModule = module {
 val appModule = module {
     includes(networkModule)
     singleOf(::AppWineRepository) { bind<WineRepository>() }
+    factoryOf(::CreateWineUseCase)
+    factoryOf(::EditWineUseCase)
+    factoryOf(::ObtainWinesUseCase)
+    factoryOf(::RemoveWineUseCase)
     viewModelOf(::AppViewModel)
 }

@@ -1,6 +1,6 @@
-package com.sofiia.luxurywine.data.wines
+package com.sofiia.luxurywine.data.wines.service
 
-import com.sofiia.luxurywine.data.common.NetworkResult
+import com.sofiia.luxurywine.data.common.Result
 import com.sofiia.luxurywine.data.wines.model.requests.NewWine
 import com.sofiia.luxurywine.data.wines.model.responses.DeletedWine
 import com.sofiia.luxurywine.data.wines.model.responses.Wine
@@ -20,8 +20,8 @@ internal const val WINES_API = "products"
 internal const val ADD_WINE = "add"
 
 internal interface WineApiService {
-    suspend fun getAllWines(): NetworkResult<Wines>
-    suspend fun addWine(wine: NewWine): NetworkResult<Wine>
-    suspend fun updateWine(wine: Wine): NetworkResult<Wine>
-    suspend fun deleteWine(wineId: Int): NetworkResult<DeletedWine>
+    suspend fun getAllWines(): Result<Wines>
+    suspend fun addWine(wine: NewWine): Result<Wine>
+    suspend fun updateWine(wine: Wine): Result<Wine>
+    suspend fun deleteWine(wineId: Int): Result<DeletedWine>
 }

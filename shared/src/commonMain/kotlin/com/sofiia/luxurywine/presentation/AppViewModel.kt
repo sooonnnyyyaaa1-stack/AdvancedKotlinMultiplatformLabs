@@ -3,125 +3,126 @@ package com.sofiia.luxurywine.presentation
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.sofiia.luxurywine.data.common.NetworkResult
+import com.sofiia.luxurywine.data.common.onFailure
+import com.sofiia.luxurywine.data.common.onSuccess
 import com.sofiia.luxurywine.data.wines.model.requests.NewWine
-import com.sofiia.luxurywine.domain.wines.WineRepository
+import com.sofiia.luxurywine.data.wines.model.responses.Wine
+import com.sofiia.luxurywine.domain.wines.create.CreateWineUseCase
+import com.sofiia.luxurywine.domain.wines.edit.EditWineUseCase
+import com.sofiia.luxurywine.domain.wines.obtain.ObtainWinesUseCase
+import com.sofiia.luxurywine.domain.wines.remove.RemoveWineUseCase
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 @Stable
 class AppViewModel internal constructor(
-    private val wineRepository: WineRepository
+    private val createWineUseCase: CreateWineUseCase,
+    private val editWineUseCase: EditWineUseCase,
+    private val obtainWinesUseCase: ObtainWinesUseCase,
+    private val removeWineUseCase: RemoveWineUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppState())
     internal val state: StateFlow<AppState> = _state.asStateFlow()
 
+    private val _events = Channel<AppEvent>(capacity = Channel.BUFFERED)
+    val events: Flow<AppEvent> = _events.receiveAsFlow()
+
     init {
         fetchWines()
     }
 
-    internal fun fetchWines() {
-        toggleProgressVisibility()
-        viewModelScope.launch {
-            resetPreviousResults()
-            delay(350.milliseconds)
-            when (val result = wineRepository.getAllWines()) {
-                is NetworkResult.Success -> {
-                    _state.update {
-                        it.copy(
-                            wines = result.data.wines,
-                            result = result.data.toString()
-                        )
-                    }
-                    toggleProgressVisibility()
-                }
-                is NetworkResult.Failure -> {
-                    _state.update { it.copy(error = result.errorMessage) }
-                    toggleProgressVisibility()
-                }
-            }
+    internal fun onAction(action: AppAction) {
+        when (action) {
+            AppAction.OnFetchWines -> fetchWines()
+            AppAction.OnCreateWine -> createWine()
+            is AppAction.OnUpdateWine -> updateWine(action.wine)
+            is AppAction.OnDeleteWine -> deleteWine(action.wine)
         }
     }
 
-    internal fun createWine() {
-        toggleProgressVisibility()
+    private fun fetchWines() {
         viewModelScope.launch {
-            resetPreviousResults()
+            showProgress(true)
             delay(350.milliseconds)
-            when (val result = wineRepository.addWine(createNewWine())) {
-                is NetworkResult.Success -> {
-                    _state.update {
-                        it.copy(
-                            result = result.data.toString()
-                        )
-                    }
-                    toggleProgressVisibility()
+            obtainWinesUseCase()
+                .onSuccess { wines ->
+                    _state.update { it.copy(wines = wines) }
                 }
-                is NetworkResult.Failure -> {
-                    _state.update { it.copy(error = result.errorMessage) }
-                    toggleProgressVisibility()
+                .onFailure { errorMessage ->
+                    _events.trySend(AppEvent.ShowGetErrorSnackbar(errorMessage))
                 }
-            }
+            showProgress(false)
         }
     }
 
-    internal fun updateWine() {
-        toggleProgressVisibility()
+    private fun createWine() {
         viewModelScope.launch {
-            resetPreviousResults()
-            delay(350.milliseconds)
-            when (val result = wineRepository.updateWine(_state.value.wines.first().let { it.copy(price = it.price * 1.1, stock = it.stock + 1) })) {
-                is NetworkResult.Success -> {
-                    _state.update {
-                        it.copy(
-                            result = result.data.toString()
-                        )
-                    }
-                    toggleProgressVisibility()
+            showProgress(true)
+            createWineUseCase(createNewWine())
+                .onSuccess { wine ->
+                    _state.update { it.copy(wines = listOf(wine) + it.wines) }
+                    _events.trySend(AppEvent.ShowSuccessSnackbar("Додано: ${wine.name}"))
                 }
-                is NetworkResult.Failure -> {
-                    _state.update { it.copy(error = result.errorMessage) }
-                    toggleProgressVisibility()
+                .onFailure { errorMessage ->
+                    _events.trySend(AppEvent.ShowPostErrorSnackbar(errorMessage))
                 }
-            }
+            showProgress(false)
         }
     }
 
-    internal fun deleteWine() {
-        toggleProgressVisibility()
+    /** Демонстраційне редагування: ціна зростає на 10 %, на складі +1 пляшка. */
+    private fun updateWine(wine: Wine) {
         viewModelScope.launch {
-            resetPreviousResults()
+            showProgress(true)
             delay(350.milliseconds)
-            when (val result = wineRepository.deleteWine(_state.value.wines.last().id)) {
-                is NetworkResult.Success -> {
-                    _state.update {
-                        it.copy(
-                            result = result.data.toString()
-                        )
+            val updated = wine.copy(
+                price = (wine.price * 1.1 * 100).roundToInt() / 100.0,
+                stock = wine.stock + 1
+            )
+            editWineUseCase(updated)
+                .onSuccess { saved ->
+                    _state.update { state ->
+                        state.copy(wines = state.wines.map { if (it.id == saved.id) saved else it })
                     }
-                    toggleProgressVisibility()
+                    _events.trySend(AppEvent.ShowSuccessSnackbar("Оновлено: ${saved.name}"))
                 }
-                is NetworkResult.Failure -> {
-                    _state.update { it.copy(error = result.errorMessage) }
-                    toggleProgressVisibility()
+                .onFailure { errorMessage ->
+                    _events.trySend(AppEvent.ShowPutErrorSnackbar(errorMessage))
                 }
-            }
+            showProgress(false)
         }
     }
 
-    private fun toggleProgressVisibility() {
-        _state.update { it.copy(isProgressVisible = !it.isProgressVisible) }
+    private fun deleteWine(wine: Wine) {
+        viewModelScope.launch {
+            showProgress(true)
+            delay(350.milliseconds)
+            removeWineUseCase(wine.id)
+                .onSuccess { deletedId ->
+                    _state.update { state ->
+                        state.copy(wines = state.wines.filterNot { it.id == deletedId })
+                    }
+                    _events.trySend(AppEvent.ShowSuccessSnackbar("Видалено: ${wine.name}"))
+                }
+                .onFailure { errorMessage ->
+                    _events.trySend(AppEvent.ShowDeleteErrorSnackbar(errorMessage))
+                }
+            showProgress(false)
+        }
     }
 
-    private fun resetPreviousResults() {
-        _state.update { it.copy(result = null) }
-        _state.update { it.copy(error = null) }
+    private fun showProgress(isVisible: Boolean) {
+        _state.update { it.copy(isProgressVisible = isVisible) }
     }
 
     private fun createNewWine(): NewWine {

@@ -7,6 +7,4 @@ import com.sofiia.luxurywine.data.wines.model.responses.Wine
 internal data class AppState(
     val isProgressVisible: Boolean = false,
     val wines: List<Wine> = emptyList(),
-    val result: String? = null,
-    val error: String? = null,
 )
