@@ -110,6 +110,32 @@ dummyjson (наприклад `emilys` / `emilyspass`), щоб у наступн
 Розмітка перебудовується «на льоту» — при повороті екрана або зміні розміру вікна на ПК чи в браузері.
 У Android Studio всі чотири варіанти видно в прев’ю (`@PreviewWindowSizes`) у файлах `OnboardingScreen.kt` і `LoginScreen.kt`.
 
+## Лабораторна робота №8 — Paging і розмітка «список–деталі»
+
+Домашня сторінка (відкривається одразу після входу) — динамічний список товарів бутика, що підвантажується сторінками.
+
+| Пункт завдання | Де в коді |
+|---|---|
+| Залежності paging-common, paging-compose | `gradle/libs.versions.toml`, `shared/build.gradle.kts` |
+| API: одна сторінка (`limit`, `skip`, у відповіді `total`) | `ProductApiService.getProductsPage(...)` → `GET /products/category/{slug}?limit=&skip=` |
+| Репозиторій без типів пагінації | `ProductRepository.getProductsPage(...)`: `Result<Products>` |
+| Use case у DI | `domain/products/obtain/ObtainProductsPageUseCase.kt`, `di/AppModule.kt` |
+| PagingSource | `presentation/home/paging/ProductsPagingSource.kt` |
+| Pager у ViewModel | `HomeViewModel.products` — `Pager(PagingConfig(...)) { ProductsPagingSource(...) }.flow.cachedIn(viewModelScope)` |
+| UI: LazyColumn, `itemKey { it.id }`, стани refresh / append, `retry()`, `refresh()` | `presentation/home/HomeScreen.kt` → `ProductList` |
+| Розмітка «список–деталі» | `HomeScreen.kt` → `HomeListDetail` (`NavigableListDetailPaneScaffold`), `ProductDetail.kt` |
+
+**Ключ сторінки.** Асортимент бутика — кілька категорій dummyjson, тому ключ `ProductsPageKey(categoryIndex, skip)`:
+спочатку гортаються всі сторінки першої категорії, потім другої і так далі. `nextKey = null`, коли закінчилась остання категорія.
+Розмір сторінки навмисно малий (4), щоб було видно підвантаження. Вибір категорії-фільтра перестворює `Pager`.
+
+**Стани списку:** перше завантаження — індикатор по центру; помилка — повідомлення з кнопкою «Спробувати ще» (`retry()`);
+підвантаження — «Завантажуємо ще…» внизу; помилка підвантаження — кнопка «Спробувати ще» внизу; кінець — «Це вся колекція».
+Кнопка «Оновити» викликає `refresh()` (з першої сторінки).
+
+**Список–деталі:** на телефоні — список, а по натисканню деталі відкриваються замість нього;
+на широкому екрані (планшет у ландшафті, ПК, браузер) — список ліворуч, деталі праворуч.
+
 ## Архітектура
 
 ```
@@ -132,7 +158,7 @@ shared/src/commonMain/kotlin/com/sofiia/luxuryboutique/
 │   ├── ui/                           — WindowLayout (адаптивність), CenteredScrollColumn, прев'ю, ObserveEvents
 │   ├── onboarding/                   — екран знайомства (Pager, MVI)
 │   ├── login/                        — екран входу (MVI, валідація, помилки)
-│   ├── home/                         — домашня сторінка після входу
+│   ├── home/                         — домашня сторінка: список із Paging, деталі товару, list-detail
 │   ├── catalog/                      — каталог (MVI)
 │   ├── AppViewModel.kt               — вибір стартового екрана
 │   └── App.kt                        — NavDisplay: знайомство → вхід → домашня → каталог
