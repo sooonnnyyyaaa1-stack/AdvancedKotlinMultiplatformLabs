@@ -91,7 +91,7 @@ private fun HomeContent(
 ) {
     val gold = MaterialTheme.colorScheme.secondary
     Box(modifier = modifier.fillMaxSize()) {
-        if (state.isLoading) {
+        if (state.isProfileLoading) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
                 color = gold,
@@ -157,7 +157,7 @@ private fun HomeContent(
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedButton(
                 onClick = { onAction(HomeAction.OnRefreshProfile) },
-                enabled = !state.isLoading,
+                enabled = !state.isProfileLoading,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = MaterialTheme.shapes.small,
             ) {
