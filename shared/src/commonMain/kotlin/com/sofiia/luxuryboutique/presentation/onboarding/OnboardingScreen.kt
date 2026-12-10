@@ -3,6 +3,17 @@ package com.sofiia.luxuryboutique.presentation.onboarding
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import com.sofiia.luxuryboutique.presentation.ui.CenteredScrollColumn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.Dp
+import com.sofiia.luxuryboutique.presentation.ui.WindowLayout
+import com.sofiia.luxuryboutique.presentation.ui.currentWindowLayout
+import com.sofiia.luxuryboutique.presentation.ui.isCompactHeight
+import com.sofiia.luxuryboutique.presentation.ui.isTwoPaneLayout
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,18 +111,32 @@ private fun OnboardingContent(
         }
     }
 
-    Column(
+    // Адаптивність: визначаємо тип розмітки за розміром вікна (WindowSizeClass)
+    val windowLayout = currentWindowLayout()
+    val compactHeight = isCompactHeight()
+    val twoPane = isTwoPaneLayout()
+    val horizontalPadding = if (windowLayout == WindowLayout.COMPACT) 24.dp else 48.dp
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .padding(vertical = 16.dp),
+            .systemBarsPadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            // На великих екранах не розтягуємо контент на всю ширину
+            .widthIn(max = 1100.dp)
+            .fillMaxWidth()
+            .padding(vertical = if (compactHeight) 8.dp else 16.dp),
     ) {
         // Верхня панель: бренд і «Пропустити»
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = horizontalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -140,6 +165,15 @@ private fun OnboardingContent(
         ) { page ->
             OnboardingPage(
                 slide = slides[page],
+                twoPane = twoPane,
+                emblemSize = when {
+                    compactHeight -> 112.dp
+                    windowLayout == WindowLayout.EXPANDED -> 220.dp
+                    windowLayout == WindowLayout.MEDIUM -> 196.dp
+                    else -> 168.dp
+                },
+                horizontalPadding = if (windowLayout == WindowLayout.COMPACT) 32.dp else 64.dp,
+                largeText = windowLayout != WindowLayout.COMPACT && !compactHeight,
                 modifier = Modifier.graphicsLayer {
                     // Анімація: сусідні сторінки трохи зменшуються та тьмяніють
                     val pageOffset = (
@@ -153,96 +187,160 @@ private fun OnboardingContent(
             )
         }
 
-        PagerIndicator(
-            pagerState = pagerState,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(vertical = 24.dp),
-        )
-
-        // Нижня панель навігації
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                    }
-                },
-                enabled = pagerState.currentPage > 0,
-            ) {
-                Text(stringResource(Res.string.onboarding_back))
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            Button(
-                onClick = {
-                    if (isLastPage) {
-                        onAction(OnboardingAction.CompleteOnboarding)
-                    } else {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                        }
-                    }
-                },
-            ) {
-                Text(
-                    text = stringResource(
-                        if (isLastPage) Res.string.onboarding_start else Res.string.onboarding_next
-                    ),
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
+        val onBack: () -> Unit = {
+            coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+        }
+        val onNext: () -> Unit = {
+            if (isLastPage) {
+                onAction(OnboardingAction.CompleteOnboarding)
+            } else {
+                coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
             }
         }
+
+        if (twoPane) {
+            // Широке або низьке вікно: індикатор і кнопки в один рядок, щоб зекономити висоту
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding, vertical = if (compactHeight) 4.dp else 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BackButton(enabled = pagerState.currentPage > 0, onClick = onBack)
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    PagerIndicator(pagerState = pagerState)
+                }
+                NextButton(isLastPage = isLastPage, onClick = onNext)
+            }
+        } else {
+            // Вузьке вікно: індикатор над кнопками
+            PagerIndicator(
+                pagerState = pagerState,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(vertical = 24.dp),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BackButton(enabled = pagerState.currentPage > 0, onClick = onBack)
+                Spacer(modifier = Modifier.weight(1f))
+                NextButton(isLastPage = isLastPage, onClick = onNext)
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun BackButton(enabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled) {
+        Text(stringResource(Res.string.onboarding_back))
+    }
+}
+
+@Composable
+private fun NextButton(isLastPage: Boolean, onClick: () -> Unit) {
+    Button(onClick = onClick) {
+        Text(
+            text = stringResource(
+                if (isLastPage) Res.string.onboarding_start else Res.string.onboarding_next
+            ),
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
     }
 }
 
 @Composable
 private fun OnboardingPage(
     slide: OnboardingSlide,
+    twoPane: Boolean,
+    emblemSize: Dp,
+    horizontalPadding: Dp,
+    largeText: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Emblem(text = slide.emblem)
-        Spacer(modifier = Modifier.height(40.dp))
-        Text(
-            text = stringResource(slide.title),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(
-            modifier = Modifier.width(48.dp),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.secondary,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(slide.text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+    val titleStyle = if (largeText) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineLarge
+
+    if (twoPane) {
+        // Дві панелі: емблема ліворуч, текст праворуч
+        Row(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = horizontalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.weight(0.45f), contentAlignment = Alignment.Center) {
+                Emblem(text = slide.emblem, size = emblemSize)
+            }
+            Spacer(modifier = Modifier.width(48.dp))
+            Column(
+                modifier = Modifier
+                    .weight(0.55f)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = stringResource(slide.title),
+                    style = titleStyle,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(
+                    modifier = Modifier.width(48.dp),
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(slide.text),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.widthIn(max = 520.dp),
+                )
+            }
+        }
+    } else {
+        // Одна колонка: емблема над текстом
+        CenteredScrollColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+        ) {
+            Emblem(text = slide.emblem, size = emblemSize)
+            Spacer(modifier = Modifier.height(40.dp))
+            Text(
+                text = stringResource(slide.title),
+                style = titleStyle,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(
+                modifier = Modifier.width(48.dp),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(slide.text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 560.dp),
+            )
+        }
     }
 }
 
 /** Кругла емблема з тонкою золотою рамкою та монограмою всередині. */
 @Composable
-private fun Emblem(text: String) {
+private fun Emblem(text: String, size: Dp) {
     val gold = MaterialTheme.colorScheme.secondary
     Box(
         modifier = Modifier
-            .size(168.dp)
+            .size(size)
             .border(width = 1.dp, color = gold, shape = CircleShape)
             .padding(10.dp)
             .border(width = 1.dp, color = gold.copy(alpha = 0.4f), shape = CircleShape),
