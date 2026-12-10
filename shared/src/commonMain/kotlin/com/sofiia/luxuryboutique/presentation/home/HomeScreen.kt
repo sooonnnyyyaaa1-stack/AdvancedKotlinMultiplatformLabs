@@ -26,6 +26,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.AnimatedPane
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
+import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -124,17 +130,81 @@ private fun HomeContent(
             onManage = { onAction(HomeAction.OnOpenCatalog) },
             onSignOut = { onAction(HomeAction.OnSignOut) },
         )
-        CategoryChips(
-            selected = state.selectedCategory,
-            onSelect = { onAction(HomeAction.OnSelectCategory(it)) },
-        )
-        ProductList(
+        HomeListDetail(
+            state = state,
             products = products,
-            selectedProductId = null,
-            onProductClick = {},
+            onAction = onAction,
             modifier = Modifier.weight(1f),
         )
     }
+}
+
+/**
+ * Адаптивна розмітка «список–деталі» (ListDetailPaneScaffold).
+ * Скільки панелей показати, вирішує сам scaffold за розміром вікна (WindowSizeClass):
+ *  - вузьке вікно (телефон): одна панель — список, а по натисканню деталі відкриваються замість нього
+ *    (системна кнопка «Назад» повертає до списку);
+ *  - широке вікно (планшет у ландшафті, ПК, браузер): список ліворуч, деталі праворуч.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun HomeListDetail(
+    state: HomeState,
+    products: LazyPagingItems<Product>,
+    onAction: (HomeAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // contentKey навігатора — id вибраного товару
+    val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
+    val coroutineScope = rememberCoroutineScope()
+    val selectedProductId = navigator.currentDestination?.contentKey
+
+    // Чи видно обидві панелі одночасно (широке вікно)
+    val isTwoPanes = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded &&
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
+
+    NavigableListDetailPaneScaffold(
+        navigator = navigator,
+        modifier = modifier,
+        listPane = {
+            AnimatedPane {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    CategoryChips(
+                        selected = state.selectedCategory,
+                        onSelect = { onAction(HomeAction.OnSelectCategory(it)) },
+                    )
+                    ProductList(
+                        products = products,
+                        // Підсвічуємо вибраний товар лише коли деталі видно поруч
+                        selectedProductId = if (isTwoPanes) selectedProductId else null,
+                        onProductClick = { product ->
+                            coroutineScope.launch {
+                                navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, product.id)
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        detailPane = {
+            AnimatedPane {
+                // Товар беремо з уже завантажених сторінок — окремий запит не потрібен
+                val product = selectedProductId?.let { id ->
+                    products.itemSnapshotList.items.firstOrNull { it.id == id }
+                }
+                if (product != null) {
+                    ProductDetail(
+                        product = product,
+                        showBackButton = !isTwoPanes,
+                        onBack = { coroutineScope.launch { navigator.navigateBack() } },
+                    )
+                } else {
+                    EmptyDetail()
+                }
+            }
+        },
+    )
 }
 
 @Composable

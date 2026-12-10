@@ -76,4 +76,12 @@
     <string name="home_error_no_connection">Немає з’єднання з інтернетом</string>
     <string name="home_end_of_list">Це вся колекція</string>
     <string name="home_loading_more">Завантажуємо ще…</string>
+    <string name="detail_select_hint">Оберіть товар, щоб побачити деталі</string>
+    <string name="detail_description">Опис</string>
+    <string name="detail_details">Подробиці</string>
+    <string name="detail_availability">Наявність</string>
+    <string name="detail_warranty">Гарантія</string>
+    <string name="detail_shipping">Доставка</string>
+    <string name="detail_returns">Повернення</string>
+    <string name="detail_sku">Артикул</string>
 </resources>

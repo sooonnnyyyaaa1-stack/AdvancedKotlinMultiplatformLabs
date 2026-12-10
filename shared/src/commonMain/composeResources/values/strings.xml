@@ -76,4 +76,12 @@
     <string name="home_error_no_connection">No internet connection</string>
     <string name="home_end_of_list">That’s the whole collection</string>
     <string name="home_loading_more">Loading more…</string>
+    <string name="detail_select_hint">Select an item to see the details</string>
+    <string name="detail_description">Description</string>
+    <string name="detail_details">Details</string>
+    <string name="detail_availability">Availability</string>
+    <string name="detail_warranty">Warranty</string>
+    <string name="detail_shipping">Shipping</string>
+    <string name="detail_returns">Returns</string>
+    <string name="detail_sku">Article</string>
 </resources>
