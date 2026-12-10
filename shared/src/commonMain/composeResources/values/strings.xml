@@ -68,4 +68,6 @@
     <string name="home_open_catalog">Open the collection</string>
     <string name="home_refresh_profile">Refresh profile</string>
     <string name="home_error_profile">Couldn’t load your profile. %1$s</string>
+    <string name="login_side_title">Curated luxury</string>
+    <string name="login_side_text">Fragrances, watches and jewellery from renowned houses — in one private salon.</string>
 </resources>

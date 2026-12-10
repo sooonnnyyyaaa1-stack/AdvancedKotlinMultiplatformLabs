@@ -1,5 +1,17 @@
 package com.sofiia.luxuryboutique.presentation.login
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.Surface
+import androidx.compose.ui.unit.Dp
+import com.sofiia.luxuryboutique.presentation.ui.CenteredScrollColumn
+import com.sofiia.luxuryboutique.presentation.ui.WindowLayout
+import com.sofiia.luxuryboutique.presentation.ui.currentWindowLayout
+import com.sofiia.luxuryboutique.presentation.ui.isCompactHeight
+import com.sofiia.luxuryboutique.presentation.ui.isTwoPaneLayout
+import com.sofiia.luxuryboutique.resources.login_side_text
+import com.sofiia.luxuryboutique.resources.login_side_title
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -112,79 +124,227 @@ internal fun LoginContent(
     onAction: (LoginAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Адаптивність: вибираємо розмітку за розміром вікна (WindowSizeClass)
+    val windowLayout = currentWindowLayout()
+    val compactHeight = isCompactHeight()
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
             .imePadding(),
-        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = FormMaxWidth)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            LoginHeader()
-            Spacer(modifier = Modifier.height(36.dp))
-            LoginForm(state = state, onAction = onAction)
-            Spacer(modifier = Modifier.height(28.dp))
-            Button(
-                onClick = { onAction(LoginAction.SignIn) },
-                enabled = !state.isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = MaterialTheme.shapes.small,
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(Res.string.login_sign_in).uppercase(),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(Res.string.login_demo_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(Res.string.login_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+        if (isTwoPaneLayout()) {
+            LoginTwoPane(state = state, onAction = onAction, compactHeight = compactHeight)
+        } else {
+            LoginSinglePane(
+                state = state,
+                onAction = onAction,
+                // На планшеті в портреті форма в рамці-картці, на телефоні — без рамки
+                inCard = windowLayout == WindowLayout.MEDIUM,
             )
         }
     }
 }
 
+/** Телефон (і планшет у портреті): одна колонка по центру. */
 @Composable
-private fun LoginHeader() {
+private fun LoginSinglePane(
+    state: LoginState,
+    onAction: (LoginAction) -> Unit,
+    inCard: Boolean,
+) {
+    CenteredScrollColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 32.dp),
+    ) {
+        val formModifier = Modifier
+            .widthIn(max = FormMaxWidth)
+            .fillMaxWidth()
+        if (inCard) {
+            Surface(
+                modifier = formModifier,
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 40.dp, vertical = 44.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    LoginHeader(showEmblem = true)
+                    LoginFormSection(state = state, onAction = onAction)
+                }
+            }
+        } else {
+            Column(modifier = formModifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                LoginHeader(showEmblem = true)
+                LoginFormSection(state = state, onAction = onAction)
+            }
+        }
+    }
+}
+
+/**
+ * Широке вікно (планшет у ландшафті, ПК, браузер) або телефон у ландшафті:
+ * ліворуч — панель бренду, праворуч — форма входу.
+ */
+@Composable
+private fun LoginTwoPane(
+    state: LoginState,
+    onAction: (LoginAction) -> Unit,
+    compactHeight: Boolean,
+) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        BrandPanel(
+            compactHeight = compactHeight,
+            modifier = Modifier
+                .weight(0.45f)
+                .fillMaxHeight(),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(MaterialTheme.colorScheme.outline),
+        )
+        CenteredScrollColumn(
+            modifier = Modifier
+                .weight(0.55f)
+                .fillMaxHeight(),
+            contentPadding = PaddingValues(
+                horizontal = 40.dp,
+                vertical = if (compactHeight) 16.dp else 32.dp,
+            ),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = FormMaxWidth)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // Емблема вже є на панелі бренду, тут лише заголовок
+                LoginHeader(showEmblem = false)
+                LoginFormSection(state = state, onAction = onAction)
+            }
+        }
+    }
+}
+
+/** Ліва панель з емблемою та описом бутика. */
+@Composable
+private fun BrandPanel(
+    compactHeight: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val gold = MaterialTheme.colorScheme.secondary
+    CenteredScrollColumn(
+        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+        contentPadding = PaddingValues(horizontal = 40.dp, vertical = 24.dp),
+    ) {
+        Emblem(size = if (compactHeight) 88.dp else 160.dp)
+        Spacer(modifier = Modifier.height(if (compactHeight) 16.dp else 28.dp))
+        Text(
+            text = stringResource(Res.string.brand_label),
+            style = MaterialTheme.typography.labelSmall,
+            color = gold,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(Res.string.login_side_title),
+            style = if (compactHeight) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+        )
+        // У низькому вікні опис ховаємо, щоб усе вмістилось
+        if (!compactHeight) {
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(modifier = Modifier.width(48.dp), thickness = 1.dp, color = gold)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(Res.string.login_side_text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 360.dp),
+            )
+        }
+    }
+}
+
+/** Поля, кнопка входу та підказки — однакові для всіх розміток. */
+@Composable
+private fun LoginFormSection(
+    state: LoginState,
+    onAction: (LoginAction) -> Unit,
+) {
+    Spacer(modifier = Modifier.height(32.dp))
+    LoginForm(state = state, onAction = onAction)
+    Spacer(modifier = Modifier.height(28.dp))
+    Button(
+        onClick = { onAction(LoginAction.SignIn) },
+        enabled = !state.isLoading,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        if (state.isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        } else {
+            Text(
+                text = stringResource(Res.string.login_sign_in).uppercase(),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(Res.string.login_demo_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.secondary,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(modifier = Modifier.height(24.dp))
+    Text(
+        text = stringResource(Res.string.login_footer),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun Emblem(size: Dp) {
     val gold = MaterialTheme.colorScheme.secondary
     Box(
         modifier = Modifier
-            .size(88.dp)
+            .size(size)
             .border(1.dp, gold, CircleShape)
-            .padding(6.dp)
+            .padding(size / 14)
             .border(1.dp, gold.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = "LB", style = MaterialTheme.typography.headlineMedium, color = gold)
+        Text(
+            text = "LB",
+            style = if (size > 120.dp) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineMedium,
+            color = gold,
+        )
     }
-    Spacer(modifier = Modifier.height(20.dp))
+}
+
+@Composable
+private fun LoginHeader(showEmblem: Boolean) {
+    val gold = MaterialTheme.colorScheme.secondary
+    if (showEmblem) {
+        Emblem(size = 88.dp)
+        Spacer(modifier = Modifier.height(20.dp))
+    }
     Text(
         text = stringResource(Res.string.brand_label),
         style = MaterialTheme.typography.labelSmall,

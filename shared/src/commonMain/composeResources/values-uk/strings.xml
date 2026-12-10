@@ -68,4 +68,6 @@
     <string name="home_open_catalog">Відкрити колекцію</string>
     <string name="home_refresh_profile">Оновити профіль</string>
     <string name="home_error_profile">Не вдалося завантажити профіль. %1$s</string>
+    <string name="login_side_title">Вишукана розкіш</string>
+    <string name="login_side_text">Парфуми, годинники та прикраси від відомих домів — в одному приватному салоні.</string>
 </resources>
