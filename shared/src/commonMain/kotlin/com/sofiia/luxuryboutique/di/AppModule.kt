@@ -4,6 +4,9 @@ import co.touchlab.kermit.Logger as KermitLogger
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.providers.BearerTokens
+import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
@@ -19,6 +22,7 @@ import org.koin.dsl.module
 import com.sofiia.luxuryboutique.data.auth.AppAuthRepository
 import com.sofiia.luxuryboutique.data.auth.service.AppAuthApiService
 import com.sofiia.luxuryboutique.data.auth.service.AuthApiService
+import com.sofiia.luxuryboutique.data.common.Result
 import com.sofiia.luxuryboutique.data.local.preferences.AppPreferencesRepository
 import com.sofiia.luxuryboutique.data.security.AppSecureStorage
 import com.sofiia.luxuryboutique.data.security.SecureStorage
@@ -82,10 +86,42 @@ val networkModule = module {
             installCommonPlugins("Ktor-Auth")
         }
     }
-    // Основний клієнт для всіх інших запитів
+    // Основний клієнт для всіх інших запитів: сам додає access-токен
+    // і сам оновлює токени, коли сервер відповідає 401 (токен прострочено)
     single {
+        val secureStorage: SecureStorage = get()
         HttpClient {
             installCommonPlugins("Ktor")
+            install(Auth) {
+                bearer {
+                    // Звідки взяти токени для заголовка Authorization: Bearer <token>
+                    loadTokens {
+                        val accessToken = secureStorage.getAccessToken()
+                        if (accessToken.isEmpty()) {
+                            null // користувач не авторизований — запит іде без токена
+                        } else {
+                            BearerTokens(accessToken, secureStorage.getRefreshToken())
+                        }
+                    }
+                    // Викликається автоматично після відповіді 401
+                    refreshTokens {
+                        KermitLogger.withTag("Ktor-Auth").i { "Access token expired, refreshing…" }
+                        val authRepository: AuthRepository = get()
+                        when (authRepository.refreshTokens()) {
+                            is Result.Success -> BearerTokens(
+                                accessToken = secureStorage.getAccessToken(),
+                                refreshToken = secureStorage.getRefreshToken(),
+                            )
+                            // Не вдалося — репозиторій уже завершив сесію
+                            is Result.Failure -> null
+                        }
+                    }
+                    // Додаємо токен одразу, не чекаючи відповіді 401
+                    sendWithoutRequest { request ->
+                        request.url.host.endsWith("dummyjson.com")
+                    }
+                }
+            }
         }
     }
     singleOf(::AppProductApiService) { bind<ProductApiService>() }
