@@ -70,4 +70,10 @@
     <string name="home_error_profile">Не вдалося завантажити профіль. %1$s</string>
     <string name="login_side_title">Вишукана розкіш</string>
     <string name="login_side_text">Парфуми, годинники та прикраси від відомих домів — в одному приватному салоні.</string>
+    <string name="action_retry">Спробувати ще</string>
+    <string name="action_manage">Керування</string>
+    <string name="home_error_load">Не вдалося завантажити колекцію</string>
+    <string name="home_error_no_connection">Немає з’єднання з інтернетом</string>
+    <string name="home_end_of_list">Це вся колекція</string>
+    <string name="home_loading_more">Завантажуємо ще…</string>
 </resources>

@@ -70,4 +70,10 @@
     <string name="home_error_profile">Couldn’t load your profile. %1$s</string>
     <string name="login_side_title">Curated luxury</string>
     <string name="login_side_text">Fragrances, watches and jewellery from renowned houses — in one private salon.</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_manage">Manage</string>
+    <string name="home_error_load">Couldn’t load the collection</string>
+    <string name="home_error_no_connection">No internet connection</string>
+    <string name="home_end_of_list">That’s the whole collection</string>
+    <string name="home_loading_more">Loading more…</string>
 </resources>

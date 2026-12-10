@@ -48,7 +48,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.sofiia.luxuryboutique.data.products.model.responses.Product
 import com.sofiia.luxuryboutique.domain.products.BoutiqueCategory
+import com.sofiia.luxuryboutique.presentation.ui.CategoryChips
+import com.sofiia.luxuryboutique.presentation.ui.Monogram
 import com.sofiia.luxuryboutique.presentation.ui.ObserveEvents
+import com.sofiia.luxuryboutique.presentation.ui.categoryTitle
+import com.sofiia.luxuryboutique.presentation.ui.formatPrice
 import com.sofiia.luxuryboutique.resources.Res
 import com.sofiia.luxuryboutique.resources.action_add
 import com.sofiia.luxuryboutique.resources.action_delete
@@ -225,52 +229,6 @@ private fun CatalogHeader(
     }
 }
 
-private val categoryTitles: Map<BoutiqueCategory, StringResource> = mapOf(
-    BoutiqueCategory.FRAGRANCES to Res.string.category_fragrances,
-    BoutiqueCategory.MENS_WATCHES to Res.string.category_mens_watches,
-    BoutiqueCategory.WOMENS_WATCHES to Res.string.category_womens_watches,
-    BoutiqueCategory.WOMENS_JEWELLERY to Res.string.category_womens_jewellery,
-    BoutiqueCategory.WOMENS_BAGS to Res.string.category_womens_bags,
-    BoutiqueCategory.SUNGLASSES to Res.string.category_sunglasses,
-)
-
-@Composable
-private fun categoryTitle(slug: String): String {
-    val category = BoutiqueCategory.fromSlug(slug) ?: return slug
-    return stringResource(categoryTitles.getValue(category))
-}
-
-@Composable
-private fun CategoryChips(
-    selected: BoutiqueCategory?,
-    onSelect: (BoutiqueCategory?) -> Unit,
-) {
-    val options: List<BoutiqueCategory?> = listOf(null) + BoutiqueCategory.entries
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(bottom = 12.dp),
-    ) {
-        items(options) { category ->
-            val isSelected = category == selected
-            FilterChip(
-                selected = isSelected,
-                onClick = { onSelect(category) },
-                label = {
-                    Text(
-                        text = if (category == null) stringResource(Res.string.category_all)
-                        else stringResource(categoryTitles.getValue(category))
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
-        }
-    }
-}
-
 @Composable
 private fun ProductCard(
     product: Product,
@@ -365,33 +323,4 @@ private fun ProductCard(
             }
         }
     }
-}
-
-/** Квадратна монограма бренду в тонкій золотій рамці (замість фото товару). */
-@Composable
-private fun Monogram(text: String) {
-    Box(
-        modifier = Modifier
-            .size(56.dp)
-            .border(1.dp, MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.small),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.secondary,
-        )
-    }
-}
-
-/** 1250.0 -> "$1,250", 89.99 -> "$89.99" */
-private fun formatPrice(price: Double): String {
-    val cents = (price * 100).roundToLong()
-    val whole = (cents / 100).toString()
-        .reversed()
-        .chunked(3)
-        .joinToString(",")
-        .reversed()
-    val fraction = (cents % 100).toInt()
-    return if (fraction == 0) "\$$whole" else "\$$whole.${fraction.toString().padStart(2, '0')}"
 }
