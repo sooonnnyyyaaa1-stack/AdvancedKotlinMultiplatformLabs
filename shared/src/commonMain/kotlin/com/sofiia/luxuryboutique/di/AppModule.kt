@@ -41,6 +41,7 @@ import com.sofiia.luxuryboutique.domain.preferences.PreferencesRepository
 import com.sofiia.luxuryboutique.domain.products.ProductRepository
 import com.sofiia.luxuryboutique.domain.products.create.CreateProductUseCase
 import com.sofiia.luxuryboutique.domain.products.edit.EditProductUseCase
+import com.sofiia.luxuryboutique.domain.products.obtain.ObtainProductsPageUseCase
 import com.sofiia.luxuryboutique.domain.products.obtain.ObtainProductsUseCase
 import com.sofiia.luxuryboutique.domain.products.remove.RemoveProductUseCase
 import com.sofiia.luxuryboutique.domain.settings.ObtainSelectedCategoryUseCase
@@ -145,6 +146,7 @@ val dataModule = module {
 
 val domainModule = module {
     factoryOf(::ObtainProductsUseCase)
+    factoryOf(::ObtainProductsPageUseCase)
     factoryOf(::CreateProductUseCase)
     factoryOf(::EditProductUseCase)
     factoryOf(::RemoveProductUseCase)

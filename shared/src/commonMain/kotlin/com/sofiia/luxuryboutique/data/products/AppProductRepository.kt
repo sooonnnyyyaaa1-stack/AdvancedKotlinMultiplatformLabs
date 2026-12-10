@@ -8,6 +8,7 @@ import com.sofiia.luxuryboutique.data.common.Result
 import com.sofiia.luxuryboutique.data.common.map
 import com.sofiia.luxuryboutique.data.products.model.requests.NewProduct
 import com.sofiia.luxuryboutique.data.products.model.responses.Product
+import com.sofiia.luxuryboutique.data.products.model.responses.Products
 import com.sofiia.luxuryboutique.data.products.service.ProductApiService
 import com.sofiia.luxuryboutique.domain.products.BoutiqueCategory
 import com.sofiia.luxuryboutique.domain.products.ProductRepository
@@ -47,6 +48,15 @@ internal class AppProductRepository(
             .sortedByDescending { it.price }
         log.i { "Loaded ${products.size} products" }
         return Result.Success(products)
+    }
+
+    override suspend fun getProductsPage(
+        category: BoutiqueCategory,
+        limit: Int,
+        skip: Int,
+    ): Result<Products> {
+        log.d { "Loading page: ${category.slug}, limit=$limit, skip=$skip" }
+        return productApiService.getProductsPage(category.slug, limit, skip)
     }
 
     override suspend fun addProduct(product: NewProduct): Result<Product> {

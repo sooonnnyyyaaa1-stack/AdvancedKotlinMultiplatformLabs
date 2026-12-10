@@ -13,5 +13,12 @@ internal data class Product(
     val discountPercentage: Double = 0.0,
     val rating: Double = 0.0,
     val stock: Int = 0,
-    val thumbnail: String = ""
+    val thumbnail: String = "",
+    // Додаткові поля для панелі деталей
+    val sku: String = "",
+    val tags: List<String> = emptyList(),
+    val availabilityStatus: String = "",
+    val warrantyInformation: String = "",
+    val shippingInformation: String = "",
+    val returnPolicy: String = "",
 )
