@@ -56,4 +56,9 @@
     <string name="login_error_password_empty">Enter your password</string>
     <string name="login_error_password_spaces">Password can’t contain spaces</string>
     <string name="login_error_password_too_short">Use at least 8 characters</string>
+    <string name="login_error_invalid_credentials">Wrong username or password</string>
+    <string name="login_error_no_connection">No internet connection. Check your network and try again</string>
+    <string name="login_error_server">The server is not responding. Please try again later</string>
+    <string name="login_error_unknown">Something went wrong. Please try again</string>
+    <string name="login_demo_hint">Test account: emilys / emilyspass</string>
 </resources>

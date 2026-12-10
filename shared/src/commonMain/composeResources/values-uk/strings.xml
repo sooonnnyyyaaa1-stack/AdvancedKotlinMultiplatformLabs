@@ -56,4 +56,9 @@
     <string name="login_error_password_empty">Введіть пароль</string>
     <string name="login_error_password_spaces">Пароль не може містити пробілів</string>
     <string name="login_error_password_too_short">Використайте щонайменше 8 символів</string>
+    <string name="login_error_invalid_credentials">Неправильне ім’я користувача або пароль</string>
+    <string name="login_error_no_connection">Немає з’єднання з інтернетом. Перевірте мережу та спробуйте ще раз</string>
+    <string name="login_error_server">Сервер не відповідає. Спробуйте пізніше</string>
+    <string name="login_error_unknown">Щось пішло не так. Спробуйте ще раз</string>
+    <string name="login_demo_hint">Тестовий акаунт: emilys / emilyspass</string>
 </resources>

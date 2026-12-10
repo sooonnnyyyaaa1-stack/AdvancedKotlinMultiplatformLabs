@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,14 +23,20 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -43,12 +50,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.sofiia.luxuryboutique.presentation.theme.BoutiqueTheme
 import com.sofiia.luxuryboutique.presentation.ui.ObserveEvents
 import com.sofiia.luxuryboutique.resources.Res
 import com.sofiia.luxuryboutique.resources.brand_label
+import com.sofiia.luxuryboutique.resources.login_demo_hint
 import com.sofiia.luxuryboutique.resources.login_error_password_too_short
 import com.sofiia.luxuryboutique.resources.login_footer
 import com.sofiia.luxuryboutique.resources.login_password_hide
@@ -67,14 +77,33 @@ internal fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     ObserveEvents(viewModel.events) { event ->
         when (event) {
             LoginEvent.OnSignedIn -> onSignedIn()
+            // Помилку входу показуємо спливним снекбаром
+            is LoginEvent.ShowError -> coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(getString(event.error.message))
+            }
         }
     }
 
-    LoginContent(state = state, onAction = viewModel::onAction)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { paddingValues ->
+        LoginContent(
+            state = state,
+            onAction = viewModel::onAction,
+            // Відступи Scaffold «поглинаємо», щоб системні відступи не додавались двічі
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues),
+        )
+    }
 }
 
 @Composable
@@ -105,17 +134,33 @@ internal fun LoginContent(
             Spacer(modifier = Modifier.height(28.dp))
             Button(
                 onClick = { onAction(LoginAction.SignIn) },
+                enabled = !state.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = MaterialTheme.shapes.small,
             ) {
-                Text(
-                    text = stringResource(Res.string.login_sign_in).uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(Res.string.login_sign_in).uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(Res.string.login_demo_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = stringResource(Res.string.login_footer),
                 style = MaterialTheme.typography.bodySmall,
@@ -176,6 +221,7 @@ private fun LoginForm(
             value = state.username,
             onValueChange = { onAction(LoginAction.ChangeUsername(it)) },
             errorMessage = state.usernameError?.let { stringResource(it) },
+            enabled = !state.isLoading,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Ascii,
                 capitalization = KeyboardCapitalization.None,
@@ -192,6 +238,7 @@ private fun LoginForm(
             value = state.password,
             onValueChange = { onAction(LoginAction.ChangePassword(it)) },
             errorMessage = state.passwordError?.let { stringResource(it) },
+            enabled = !state.isLoading,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password,
                 autoCorrectEnabled = false,
@@ -236,6 +283,7 @@ private fun LabeledField(
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
     errorMessage: String?,
+    enabled: Boolean = true,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -250,6 +298,7 @@ private fun LabeledField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyLarge,
             trailingIcon = trailing,
