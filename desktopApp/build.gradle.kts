@@ -16,11 +16,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.sofiia.luxurywine.MainKt"
+        mainClass = "com.sofiia.luxuryboutique.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.sofiia.luxurywine"
+            packageName = "com.sofiia.luxuryboutique"
             packageVersion = "1.0.0"
         }
     }

@@ -20,11 +20,11 @@ dependencies {
 }
 
 android {
-    namespace = "com.sofiia.luxurywine"
+    namespace = "com.sofiia.luxuryboutique"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.sofiia.luxurywine"
+        applicationId = "com.sofiia.luxuryboutique"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luxury Boutique</string>
+    <string name="brand_label">LUXURY BOUTIQUE</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_start">Enter the boutique</string>
+    <string name="onboarding_1_title">Welcome to Luxury Boutique</string>
+    <string name="onboarding_1_text">A curated collection of fragrances, watches and jewellery from renowned houses — all in one place.</string>
+    <string name="onboarding_2_title">Iconic fragrances</string>
+    <string name="onboarding_2_text">Discover signature scents from Chanel, Dior, Gucci and other houses that define elegance.</string>
+    <string name="onboarding_3_title">Timeless watches</string>
+    <string name="onboarding_3_text">Men’s and women’s watches crafted with precision — for a lifetime and beyond.</string>
+    <string name="onboarding_4_title">Jewellery and accessories</string>
+    <string name="onboarding_4_text">Complete your look with fine jewellery, designer bags and sunglasses.</string>
+    <string name="catalog_title">Collection</string>
+    <string name="catalog_items_count">%1$d items</string>
+    <string name="catalog_visit">Visit #%1$d</string>
+    <string name="catalog_empty">Nothing here yet</string>
+    <string name="category_all">All</string>
+    <string name="category_fragrances">Fragrances</string>
+    <string name="category_mens_watches">Men’s watches</string>
+    <string name="category_womens_watches">Women’s watches</string>
+    <string name="category_womens_jewellery">Jewellery</string>
+    <string name="category_womens_bags">Bags</string>
+    <string name="category_sunglasses">Sunglasses</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_add">Add item</string>
+    <string name="action_raise_price">+10% price</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_show_intro">Intro</string>
+    <string name="product_in_stock">In stock: %1$d</string>
+    <string name="product_rating">★ %1$s</string>
+    <string name="message_added">Added: %1$s</string>
+    <string name="message_updated">Updated: %1$s</string>
+    <string name="message_deleted">Deleted: %1$s</string>
+    <string name="error_load">Couldn’t load the collection. %1$s</string>
+    <string name="error_add">Couldn’t add the item. %1$s</string>
+    <string name="error_update">Couldn’t update the item. %1$s</string>
+    <string name="error_delete">Couldn’t delete the item. %1$s</string>
+    <string name="new_product_title">Maison Signature Eau de Parfum</string>
+    <string name="new_product_description">Limited edition fragrance with notes of oud, rose and amber.</string>
+</resources>

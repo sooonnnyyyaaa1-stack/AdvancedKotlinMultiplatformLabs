@@ -33,7 +33,7 @@ kotlin {
     }
     
     androidLibrary {
-       namespace = "com.sofiia.luxurywine.shared"
+       namespace = "com.sofiia.luxuryboutique.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
     
@@ -70,6 +70,8 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.kermit)
+            implementation(libs.multiplatform.settings)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -87,6 +89,12 @@ kotlin {
             implementation(libs.kotlinx.coroutinesSwing)
         }
     }
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "com.sofiia.luxuryboutique.resources"
+    generateResClass = auto
 }
 
 dependencies {

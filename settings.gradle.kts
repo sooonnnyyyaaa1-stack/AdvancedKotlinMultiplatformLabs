@@ -1,4 +1,4 @@
-rootProject.name = "LuxuryWine"
+rootProject.name = "LuxuryBoutique"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

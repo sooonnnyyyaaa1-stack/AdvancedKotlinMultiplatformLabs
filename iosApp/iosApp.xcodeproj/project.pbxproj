@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		C703C98D20FB5BBAD022716B /* LuxuryWine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LuxuryWine.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C703C98D20FB5BBAD022716B /* LuxuryBoutique.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LuxuryBoutique.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		DFD70F68C53E3E19B5A0B87E /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C703C98D20FB5BBAD022716B /* LuxuryWine.app */,
+				C703C98D20FB5BBAD022716B /* LuxuryBoutique.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = C703C98D20FB5BBAD022716B /* LuxuryWine.app */;
+			productReference = C703C98D20FB5BBAD022716B /* LuxuryBoutique.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Люксовий бутик</string>
+    <string name="brand_label">LUXURY BOUTIQUE</string>
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_back">Назад</string>
+    <string name="onboarding_start">Увійти до бутика</string>
+    <string name="onboarding_1_title">Ласкаво просимо до Luxury Boutique</string>
+    <string name="onboarding_1_text">Вишукана колекція парфумів, годинників і прикрас від відомих домів — в одному місці.</string>
+    <string name="onboarding_2_title">Знакові аромати</string>
+    <string name="onboarding_2_text">Відкрийте фірмові аромати Chanel, Dior, Gucci та інших домів, що визначають елегантність.</string>
+    <string name="onboarding_3_title">Позачасові годинники</string>
+    <string name="onboarding_3_text">Чоловічі та жіночі годинники, створені з бездоганною точністю, — на все життя.</string>
+    <string name="onboarding_4_title">Прикраси та аксесуари</string>
+    <string name="onboarding_4_text">Доповніть образ вишуканими прикрасами, дизайнерськими сумками та окулярами.</string>
+    <string name="catalog_title">Колекція</string>
+    <string name="catalog_items_count">Позицій: %1$d</string>
+    <string name="catalog_visit">Візит №%1$d</string>
+    <string name="catalog_empty">Тут поки порожньо</string>
+    <string name="category_all">Усе</string>
+    <string name="category_fragrances">Парфуми</string>
+    <string name="category_mens_watches">Чоловічі годинники</string>
+    <string name="category_womens_watches">Жіночі годинники</string>
+    <string name="category_womens_jewellery">Прикраси</string>
+    <string name="category_womens_bags">Сумки</string>
+    <string name="category_sunglasses">Окуляри</string>
+    <string name="action_refresh">Оновити</string>
+    <string name="action_add">Додати товар</string>
+    <string name="action_raise_price">+10% до ціни</string>
+    <string name="action_delete">Видалити</string>
+    <string name="action_show_intro">Знайомство</string>
+    <string name="product_in_stock">В наявності: %1$d</string>
+    <string name="product_rating">★ %1$s</string>
+    <string name="message_added">Додано: %1$s</string>
+    <string name="message_updated">Оновлено: %1$s</string>
+    <string name="message_deleted">Видалено: %1$s</string>
+    <string name="error_load">Не вдалося завантажити колекцію. %1$s</string>
+    <string name="error_add">Не вдалося додати товар. %1$s</string>
+    <string name="error_update">Не вдалося оновити товар. %1$s</string>
+    <string name="error_delete">Не вдалося видалити товар. %1$s</string>
+    <string name="new_product_title">Maison Signature Eau de Parfum</string>
+    <string name="new_product_description">Аромат лімітованої серії з нотами уду, троянди та амбри.</string>
+</resources>
