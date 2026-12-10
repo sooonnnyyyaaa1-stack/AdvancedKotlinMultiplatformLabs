@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.Dp
 import com.sofiia.luxuryboutique.presentation.ui.CenteredScrollColumn
+import com.sofiia.luxuryboutique.presentation.ui.PreviewWindowSizes
 import com.sofiia.luxuryboutique.presentation.ui.WindowLayout
 import com.sofiia.luxuryboutique.presentation.ui.currentWindowLayout
 import com.sofiia.luxuryboutique.presentation.ui.isCompactHeight
@@ -477,7 +478,7 @@ private fun LabeledField(
     }
 }
 
-@Preview
+@PreviewWindowSizes
 @Composable
 private fun LoginContentPreview() {
     BoutiqueTheme {

@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import com.sofiia.luxuryboutique.presentation.ui.CenteredScrollColumn
+import com.sofiia.luxuryboutique.presentation.ui.PreviewWindowSizes
+import com.sofiia.luxuryboutique.presentation.theme.BoutiqueTheme
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -380,5 +382,13 @@ private fun PagerIndicator(
                     .background(color),
             )
         }
+    }
+}
+
+@PreviewWindowSizes
+@Composable
+private fun OnboardingContentPreview() {
+    BoutiqueTheme {
+        OnboardingContent(onAction = {})
     }
 }
