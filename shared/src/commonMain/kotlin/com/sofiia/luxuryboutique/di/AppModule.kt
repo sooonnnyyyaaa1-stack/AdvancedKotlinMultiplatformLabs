@@ -15,6 +15,8 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import com.sofiia.luxuryboutique.data.local.preferences.AppPreferencesRepository
+import com.sofiia.luxuryboutique.data.security.AppSecureStorage
+import com.sofiia.luxuryboutique.data.security.SecureStorage
 import com.sofiia.luxuryboutique.data.products.AppProductRepository
 import com.sofiia.luxuryboutique.data.products.service.AppProductApiService
 import com.sofiia.luxuryboutique.data.products.service.ProductApiService
@@ -33,6 +35,11 @@ import com.sofiia.luxuryboutique.presentation.AppViewModel
 import com.sofiia.luxuryboutique.presentation.catalog.CatalogViewModel
 import com.sofiia.luxuryboutique.presentation.login.LoginViewModel
 import com.sofiia.luxuryboutique.presentation.onboarding.OnboardingViewModel
+
+val secureModule = module {
+    // Токени зберігаються зашифрованими за допомогою KSafe
+    singleOf(::AppSecureStorage) { bind<SecureStorage>() }
+}
 
 val networkModule = module {
     single {
@@ -79,7 +86,7 @@ val domainModule = module {
 }
 
 val appModule = module {
-    includes(platformModule, networkModule, dataModule, domainModule)
+    includes(platformModule, secureModule, networkModule, dataModule, domainModule)
     viewModelOf(::AppViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::LoginViewModel)
