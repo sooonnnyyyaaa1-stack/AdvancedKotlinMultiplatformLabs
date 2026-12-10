@@ -29,7 +29,6 @@
     <string name="action_add">Add item</string>
     <string name="action_raise_price">+10% price</string>
     <string name="action_delete">Delete</string>
-    <string name="action_show_intro">Intro</string>
     <string name="product_in_stock">In stock: %1$d</string>
     <string name="product_rating">★ %1$s</string>
     <string name="message_added">Added: %1$s</string>
@@ -41,4 +40,20 @@
     <string name="error_delete">Couldn’t delete the item. %1$s</string>
     <string name="new_product_title">Maison Signature Eau de Parfum</string>
     <string name="new_product_description">Limited edition fragrance with notes of oud, rose and amber.</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to see the collection and your private offers.</string>
+    <string name="login_username_label">Username</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_password_show">Show</string>
+    <string name="login_password_hide">Hide</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_footer">Private client service · since 2026</string>
+    <string name="login_error_username_empty">Enter your username</string>
+    <string name="login_error_username_too_short">Use at least 3 characters</string>
+    <string name="login_error_username_too_long">Use no more than 30 characters</string>
+    <string name="login_error_username_invalid">Use only Latin letters, digits, dot, dash or underscore</string>
+    <string name="login_error_password_empty">Enter your password</string>
+    <string name="login_error_password_spaces">Password can’t contain spaces</string>
+    <string name="login_error_password_too_short">Use at least 8 characters</string>
 </resources>

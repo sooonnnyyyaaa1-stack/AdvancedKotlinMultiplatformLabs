@@ -37,10 +37,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import co.touchlab.kermit.Logger
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import com.sofiia.luxuryboutique.presentation.ui.ObserveEvents
 import com.sofiia.luxuryboutique.resources.Res
 import com.sofiia.luxuryboutique.resources.brand_label
 import com.sofiia.luxuryboutique.resources.onboarding_1_text
@@ -71,11 +72,23 @@ private val slides = listOf(
     OnboardingSlide("III", Res.string.onboarding_4_title, Res.string.onboarding_4_text),
 )
 
-private val log = Logger.withTag("Onboarding")
+@Composable
+internal fun OnboardingScreen(
+    onFinishOnboarding: () -> Unit,
+    viewModel: OnboardingViewModel = koinViewModel(),
+) {
+    ObserveEvents(viewModel.events) { event ->
+        when (event) {
+            OnboardingEvent.OnOnboardingPassed -> onFinishOnboarding()
+        }
+    }
+
+    OnboardingContent(onAction = viewModel::onAction)
+}
 
 @Composable
-fun OnboardingScreen(
-    onFinished: () -> Unit,
+private fun OnboardingContent(
+    onAction: (OnboardingAction) -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { slides.size })
     val coroutineScope = rememberCoroutineScope()
@@ -83,7 +96,7 @@ fun OnboardingScreen(
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
-            log.i { "Current page: ${page + 1} of ${slides.size}" }
+            onAction(OnboardingAction.OnPageChanged(page))
         }
     }
 
@@ -108,10 +121,7 @@ fun OnboardingScreen(
                 modifier = Modifier.weight(1f),
             )
             if (!isLastPage) {
-                TextButton(onClick = {
-                    log.i { "Onboarding skipped on page ${pagerState.currentPage + 1}" }
-                    onFinished()
-                }) {
+                TextButton(onClick = { onAction(OnboardingAction.OnSkip) }) {
                     Text(
                         text = stringResource(Res.string.onboarding_skip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -171,8 +181,7 @@ fun OnboardingScreen(
             Button(
                 onClick = {
                     if (isLastPage) {
-                        log.i { "Onboarding completed" }
-                        onFinished()
+                        onAction(OnboardingAction.CompleteOnboarding)
                     } else {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(pagerState.currentPage + 1)

@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.sofiia.luxuryboutique.data.common.onFailure
 import com.sofiia.luxuryboutique.data.common.onSuccess
-import com.sofiia.luxuryboutique.data.common.preferences.Preferences
 import com.sofiia.luxuryboutique.data.products.model.requests.NewProduct
 import com.sofiia.luxuryboutique.data.products.model.responses.Product
 import com.sofiia.luxuryboutique.domain.products.BoutiqueCategory
@@ -22,15 +21,20 @@ import com.sofiia.luxuryboutique.domain.products.create.CreateProductUseCase
 import com.sofiia.luxuryboutique.domain.products.edit.EditProductUseCase
 import com.sofiia.luxuryboutique.domain.products.obtain.ObtainProductsUseCase
 import com.sofiia.luxuryboutique.domain.products.remove.RemoveProductUseCase
+import com.sofiia.luxuryboutique.domain.settings.ObtainSelectedCategoryUseCase
+import com.sofiia.luxuryboutique.domain.settings.RegisterVisitUseCase
+import com.sofiia.luxuryboutique.domain.settings.SaveSelectedCategoryUseCase
 import kotlin.math.roundToInt
 
 @Stable
 class CatalogViewModel internal constructor(
-    private val preferences: Preferences,
     private val obtainProductsUseCase: ObtainProductsUseCase,
     private val createProductUseCase: CreateProductUseCase,
     private val editProductUseCase: EditProductUseCase,
     private val removeProductUseCase: RemoveProductUseCase,
+    private val obtainSelectedCategoryUseCase: ObtainSelectedCategoryUseCase,
+    private val saveSelectedCategoryUseCase: SaveSelectedCategoryUseCase,
+    private val registerVisitUseCase: RegisterVisitUseCase,
 ) : ViewModel() {
 
     private val log = Logger.withTag("CatalogViewModel")
@@ -43,11 +47,11 @@ class CatalogViewModel internal constructor(
 
     init {
         // Налаштування користувача: лічильник візитів і остання вибрана категорія
-        preferences.launchCount += 1
-        val savedCategory = BoutiqueCategory.fromSlug(preferences.selectedCategory)
-        log.i { "Visit #${preferences.launchCount}, saved category: ${savedCategory?.slug ?: "all"}" }
+        val visit = registerVisitUseCase()
+        val savedCategory = obtainSelectedCategoryUseCase()
+        log.i { "Visit #$visit, saved category: ${savedCategory?.slug ?: "all"}" }
         _state.update {
-            it.copy(selectedCategory = savedCategory, visitNumber = preferences.launchCount)
+            it.copy(selectedCategory = savedCategory, visitNumber = visit)
         }
         loadProducts()
     }
@@ -65,7 +69,7 @@ class CatalogViewModel internal constructor(
 
     private fun selectCategory(category: BoutiqueCategory?) {
         if (category == _state.value.selectedCategory) return
-        preferences.selectedCategory = category?.slug
+        saveSelectedCategoryUseCase(category)
         _state.update { it.copy(selectedCategory = category) }
         loadProducts()
     }

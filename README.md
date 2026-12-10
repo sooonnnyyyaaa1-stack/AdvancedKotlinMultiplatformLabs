@@ -18,7 +18,7 @@
 | Дизайн за допомогою ШІ | Концепція нижче (розроблена з ШІ-асистентом Claude) |
 | Кастомна тема (кольори, шрифти) | `presentation/theme/` — `Color.kt`, `Type.kt`, `Theme.kt`; шрифти в `composeResources/font/` |
 | Логування Kermit | `CatalogViewModel`, `AppProductRepository`, `OnboardingScreen`, мережеві логи Ktor у `di/AppModule.kt` |
-| multiplatform-settings | `data/common/preferences/` — прапорець знайомства, вибрана категорія, лічильник візитів |
+| multiplatform-settings | `data/local/preferences/` — прапорець знайомства, вибрана категорія, лічильник візитів |
 | Знайомство з додатком на Pager (4 слайди) | `presentation/onboarding/OnboardingScreen.kt` |
 | Локалізація uk / en | `composeResources/values/strings.xml` (англійська), `composeResources/values-uk/strings.xml` (українська) |
 
@@ -40,8 +40,30 @@
 
 ### Як побачити знайомство повторно
 
-Знайомство показується лише при першому запуску (прапорець зберігається в налаштуваннях).
-Щоб побачити його ще раз, натисніть «Знайомство» у верхній частині каталогу.
+Знайомство показується лише до першого проходження (прапорець зберігається в налаштуваннях).
+Щоб побачити його ще раз, очистіть дані застосунку (Android: Налаштування → Застосунки → Luxury Boutique → Сховище → Очистити дані).
+
+## Лабораторна робота №5 — Navigation 3, онбординг MVI, екран авторизації
+
+| Пункт завдання | Де в коді |
+|---|---|
+| Navigation 3 | `presentation/App.kt` (`NavDisplay`), ключі екранів — `presentation/navigation/Destinations.kt` |
+| Koin | `di/AppModule.kt` — модулі мережі, даних, domain і ViewModel |
+| multiplatform-settings через репозиторій | `domain/preferences/PreferencesRepository.kt` (інтерфейс) → `data/local/preferences/AppPreferencesRepository.kt` |
+| MVI для онбордингу + use case збереження | `presentation/onboarding/Onboarding{Action,Event,State,ViewModel}.kt`, `domain/onboarding/MarkOnboardingPassedUseCase.kt` |
+| Перехід онбординг → авторизація | `App.kt`: `backStack.add(Login)` + `backStack.remove(Onboarding)` |
+| ViewModel головного екрана + перевірка онбордингу | `presentation/AppViewModel.kt`, `domain/onboarding/IsOnboardingPassedUseCase.kt` |
+| Стартовий екран залежно від онбордингу | `AppViewModel.startDestination` |
+| Екран авторизації: дизайн і MVI | `presentation/login/Login{Action,Event,State,ViewModel,Screen}.kt` |
+| Валідація імені та пароля | `presentation/login/LoginValidator.kt` |
+| Дії клавіатури (Далі → пароль, Готово → вхід) | `LoginScreen.kt`, `KeyboardActions(onNext = …)` та `KeyboardActions(onDone = …)` |
+
+**Правила валідації.** Ім’я користувача: не порожнє, 3–30 символів, лише латинські літери, цифри, `.`, `_`, `-`.
+Пароль: не порожній, без пробілів, щонайменше 8 символів. Правила узгоджені з тестовими акаунтами
+dummyjson (наприклад `emilys` / `emilyspass`), щоб у наступній лабі підключити справжній вхід.
+Помилка з’являється після натискання «Увійти» і зникає, щойно поле стане правильним.
+
+**Навігація:** Знайомство → Вхід → Колекція. Кнопка «Вийти» в каталозі повертає на екран входу.
 
 ## Архітектура
 
@@ -49,14 +71,21 @@
 shared/src/commonMain/kotlin/com/sofiia/luxuryboutique/
 ├── data/
 │   ├── common/Result.kt              — Success / Failure, map, safeRequest
-│   ├── common/preferences/           — налаштування користувача (multiplatform-settings)
+│   ├── local/preferences/            — налаштування користувача (multiplatform-settings)
 │   └── products/                     — репозиторій, моделі, Ktor-клієнт
-├── domain/products/                  — інтерфейс репозиторію, категорії, use case'и
+├── domain/
+│   ├── products/                     — інтерфейс репозиторію товарів, категорії, use case'и
+│   ├── preferences/                  — інтерфейс репозиторію налаштувань
+│   ├── onboarding/                   — чи пройдено знайомство / зберегти проходження
+│   └── settings/                     — вибрана категорія, лічильник візитів
 ├── presentation/
 │   ├── theme/                        — кольори, шрифти, форми
-│   ├── onboarding/                   — екран знайомства (Pager)
+│   ├── navigation/                   — ключі екранів для Navigation 3
+│   ├── onboarding/                   — екран знайомства (Pager, MVI)
+│   ├── login/                        — екран входу (MVI, валідація)
 │   ├── catalog/                      — каталог (MVI)
-│   └── App.kt                        — корінь: знайомство або каталог
+│   ├── AppViewModel.kt               — вибір стартового екрана
+│   └── App.kt                        — NavDisplay: знайомство → вхід → каталог
 └── di/AppModule.kt                   — Koin
 ```
 

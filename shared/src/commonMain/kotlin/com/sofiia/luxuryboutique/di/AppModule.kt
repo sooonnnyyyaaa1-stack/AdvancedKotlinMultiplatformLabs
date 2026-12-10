@@ -14,17 +14,25 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import com.sofiia.luxuryboutique.data.common.preferences.AppPreferences
-import com.sofiia.luxuryboutique.data.common.preferences.Preferences
+import com.sofiia.luxuryboutique.data.local.preferences.AppPreferencesRepository
 import com.sofiia.luxuryboutique.data.products.AppProductRepository
 import com.sofiia.luxuryboutique.data.products.service.AppProductApiService
 import com.sofiia.luxuryboutique.data.products.service.ProductApiService
+import com.sofiia.luxuryboutique.domain.onboarding.IsOnboardingPassedUseCase
+import com.sofiia.luxuryboutique.domain.onboarding.MarkOnboardingPassedUseCase
+import com.sofiia.luxuryboutique.domain.preferences.PreferencesRepository
 import com.sofiia.luxuryboutique.domain.products.ProductRepository
 import com.sofiia.luxuryboutique.domain.products.create.CreateProductUseCase
 import com.sofiia.luxuryboutique.domain.products.edit.EditProductUseCase
 import com.sofiia.luxuryboutique.domain.products.obtain.ObtainProductsUseCase
 import com.sofiia.luxuryboutique.domain.products.remove.RemoveProductUseCase
+import com.sofiia.luxuryboutique.domain.settings.ObtainSelectedCategoryUseCase
+import com.sofiia.luxuryboutique.domain.settings.RegisterVisitUseCase
+import com.sofiia.luxuryboutique.domain.settings.SaveSelectedCategoryUseCase
+import com.sofiia.luxuryboutique.presentation.AppViewModel
 import com.sofiia.luxuryboutique.presentation.catalog.CatalogViewModel
+import com.sofiia.luxuryboutique.presentation.login.LoginViewModel
+import com.sofiia.luxuryboutique.presentation.onboarding.OnboardingViewModel
 
 val networkModule = module {
     single {
@@ -54,7 +62,7 @@ val dataModule = module {
     // multiplatform-settings: без аргументів обирає сховище платформи
     // (SharedPreferences на Android, NSUserDefaults на iOS, Preferences на JVM, localStorage у вебі)
     single<Settings> { Settings() }
-    singleOf(::AppPreferences) { bind<Preferences>() }
+    singleOf(::AppPreferencesRepository) { bind<PreferencesRepository>() }
     singleOf(::AppProductRepository) { bind<ProductRepository>() }
 }
 
@@ -63,9 +71,17 @@ val domainModule = module {
     factoryOf(::CreateProductUseCase)
     factoryOf(::EditProductUseCase)
     factoryOf(::RemoveProductUseCase)
+    factoryOf(::IsOnboardingPassedUseCase)
+    factoryOf(::MarkOnboardingPassedUseCase)
+    factoryOf(::ObtainSelectedCategoryUseCase)
+    factoryOf(::SaveSelectedCategoryUseCase)
+    factoryOf(::RegisterVisitUseCase)
 }
 
 val appModule = module {
     includes(networkModule, dataModule, domainModule)
+    viewModelOf(::AppViewModel)
+    viewModelOf(::OnboardingViewModel)
+    viewModelOf(::LoginViewModel)
     viewModelOf(::CatalogViewModel)
 }

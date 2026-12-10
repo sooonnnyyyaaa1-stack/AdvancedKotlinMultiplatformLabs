@@ -29,7 +29,6 @@
     <string name="action_add">Додати товар</string>
     <string name="action_raise_price">+10% до ціни</string>
     <string name="action_delete">Видалити</string>
-    <string name="action_show_intro">Знайомство</string>
     <string name="product_in_stock">В наявності: %1$d</string>
     <string name="product_rating">★ %1$s</string>
     <string name="message_added">Додано: %1$s</string>
@@ -41,4 +40,20 @@
     <string name="error_delete">Не вдалося видалити товар. %1$s</string>
     <string name="new_product_title">Maison Signature Eau de Parfum</string>
     <string name="new_product_description">Аромат лімітованої серії з нотами уду, троянди та амбри.</string>
+    <string name="action_sign_out">Вийти</string>
+    <string name="login_title">З поверненням</string>
+    <string name="login_subtitle">Увійдіть, щоб переглянути колекцію та особисті пропозиції.</string>
+    <string name="login_username_label">Ім’я користувача</string>
+    <string name="login_password_label">Пароль</string>
+    <string name="login_password_show">Показати</string>
+    <string name="login_password_hide">Сховати</string>
+    <string name="login_sign_in">Увійти</string>
+    <string name="login_footer">Приватне обслуговування клієнтів · з 2026</string>
+    <string name="login_error_username_empty">Введіть ім’я користувача</string>
+    <string name="login_error_username_too_short">Використайте щонайменше 3 символи</string>
+    <string name="login_error_username_too_long">Використайте не більше 30 символів</string>
+    <string name="login_error_username_invalid">Лише латинські літери, цифри, крапка, дефіс або підкреслення</string>
+    <string name="login_error_password_empty">Введіть пароль</string>
+    <string name="login_error_password_spaces">Пароль не може містити пробілів</string>
+    <string name="login_error_password_too_short">Використайте щонайменше 8 символів</string>
 </resources>
