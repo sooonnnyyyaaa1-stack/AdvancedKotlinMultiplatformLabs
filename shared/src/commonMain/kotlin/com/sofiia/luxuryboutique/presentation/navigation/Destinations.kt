@@ -14,6 +14,9 @@ internal data object Onboarding : NavKey
 internal data object Login : NavKey
 
 @Serializable
+internal data object Home : NavKey
+
+@Serializable
 internal data object Catalog : NavKey
 
 /** Опис ключів для збереження стеку навігації (наприклад, при повороті екрана). */
@@ -22,6 +25,7 @@ internal val navConfig = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(Onboarding::class, Onboarding.serializer())
             subclass(Login::class, Login.serializer())
+            subclass(Home::class, Home.serializer())
             subclass(Catalog::class, Catalog.serializer())
         }
     }

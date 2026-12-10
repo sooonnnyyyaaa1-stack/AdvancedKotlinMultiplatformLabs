@@ -54,7 +54,7 @@ import com.sofiia.luxuryboutique.resources.action_add
 import com.sofiia.luxuryboutique.resources.action_delete
 import com.sofiia.luxuryboutique.resources.action_raise_price
 import com.sofiia.luxuryboutique.resources.action_refresh
-import com.sofiia.luxuryboutique.resources.action_sign_out
+import com.sofiia.luxuryboutique.resources.action_back
 import com.sofiia.luxuryboutique.resources.brand_label
 import com.sofiia.luxuryboutique.resources.catalog_empty
 import com.sofiia.luxuryboutique.resources.catalog_items_count
@@ -83,7 +83,7 @@ import kotlin.math.roundToLong
 
 @Composable
 fun CatalogScreen(
-    onSignOut: () -> Unit,
+    onBack: () -> Unit,
     viewModel: CatalogViewModel = koinViewModel(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -127,7 +127,7 @@ fun CatalogScreen(
             state = state,
             modifier = Modifier.padding(paddingValues),
             onAction = viewModel::onAction,
-            onSignOut = onSignOut,
+            onBack = onBack,
         )
     }
 }
@@ -136,7 +136,7 @@ fun CatalogScreen(
 private fun CatalogContent(
     state: CatalogState,
     onAction: (CatalogAction) -> Unit,
-    onSignOut: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -144,7 +144,7 @@ private fun CatalogContent(
             itemsCount = state.products.size,
             visitNumber = state.visitNumber,
             onRefresh = { onAction(CatalogAction.OnRefresh) },
-            onSignOut = onSignOut,
+            onBack = onBack,
         )
 
         CategoryChips(
@@ -193,7 +193,7 @@ private fun CatalogHeader(
     itemsCount: Int,
     visitNumber: Int,
     onRefresh: () -> Unit,
-    onSignOut: () -> Unit,
+    onBack: () -> Unit,
 ) {
     Column(modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,8 +203,8 @@ private fun CatalogHeader(
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onSignOut) {
-                Text(stringResource(Res.string.action_sign_out))
+            TextButton(onClick = onBack) {
+                Text(stringResource(Res.string.action_back))
             }
             TextButton(onClick = onRefresh) {
                 Text(stringResource(Res.string.action_refresh))

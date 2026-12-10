@@ -65,6 +65,36 @@ dummyjson (наприклад `emilys` / `emilyspass`), щоб у наступн
 
 **Навігація:** Знайомство → Вхід → Колекція. Кнопка «Вийти» в каталозі повертає на екран входу.
 
+## Лабораторна робота №6 — авторизація, токени, KSafe
+
+| Пункт завдання | Де в коді |
+|---|---|
+| Бібліотеки Ktor (ktor-client-auth) і KSafe | `gradle/libs.versions.toml`, `shared/build.gradle.kts`; KSafe для кожної платформи — `di/PlatformModule.*.kt` |
+| Мережевий стек авторизації | `data/auth/` — запити, моделі, `AuthApiService`, `AppAuthRepository`; `domain/auth/` — `AuthRepository`, use case'и |
+| Безпечне збереження токенів | `data/security/SecureStorage.kt`, `AppSecureStorage.kt` (KSafe) |
+| Автоматичне оновлення токенів | `di/AppModule.kt` — плагін `Auth` / `bearer { loadTokens / refreshTokens }` |
+| MVI екрана входу + use case | `presentation/login/LoginViewModel.kt` → `LoginUseCase` |
+| Обробка помилок, снекбар через події | `LoginError.kt`, `LoginEvent.ShowError`, `LoginScreen.kt` |
+| Домашня сторінка | `presentation/home/` |
+| Навігація з ознакою авторизації | `AppViewModel.kt` (`IsAuthorizedUseCase`), `App.kt` |
+
+**Як це працює.**
+1. На екрані входу `LoginUseCase` надсилає `POST /auth/login` на dummyjson.
+2. Сервер повертає `accessToken` і `refreshToken` — вони шифруються і зберігаються через KSafe.
+3. Основний HTTP-клієнт сам додає `Authorization: Bearer <accessToken>` до кожного запиту.
+4. Коли access-токен прострочується, сервер відповідає 401 — Ktor автоматично робить `POST /auth/refresh`,
+   зберігає нову пару токенів і повторює запит. Якщо оновити не вдалося — токени видаляються, і застосунок повертає на вхід.
+5. Для входу й оновлення використовується окремий клієнт без плагіна `Auth`, щоб запит оновлення не зациклився.
+
+**Як перевірити оновлення токенів.** Access-токен навмисно живе 1 хвилину (`ACCESS_TOKEN_LIFETIME_MINUTES`).
+Увійдіть, зачекайте хвилину й натисніть «Оновити профіль» на домашній сторінці — у Logcat з’являться
+записи `Access token expired, refreshing…` і `Tokens refreshed`.
+
+**Навігація:** Знайомство → Вхід → Домашня → Колекція. Якщо користувач уже входив (є збережені токени),
+застосунок одразу відкриває домашню сторінку. «Вийти» видаляє токени й повертає на вхід.
+
+Тестовий акаунт dummyjson: `emilys` / `emilyspass`.
+
 ## Архітектура
 
 ```
@@ -72,8 +102,11 @@ shared/src/commonMain/kotlin/com/sofiia/luxuryboutique/
 ├── data/
 │   ├── common/Result.kt              — Success / Failure, map, safeRequest
 │   ├── local/preferences/            — налаштування користувача (multiplatform-settings)
+│   ├── security/                     — безпечне сховище токенів (KSafe)
+│   ├── auth/                         — вхід, оновлення токенів, профіль (Ktor)
 │   └── products/                     — репозиторій, моделі, Ktor-клієнт
 ├── domain/
+│   ├── auth/                         — інтерфейс репозиторію авторизації, use case'и входу / виходу / сесії
 │   ├── products/                     — інтерфейс репозиторію товарів, категорії, use case'и
 │   ├── preferences/                  — інтерфейс репозиторію налаштувань
 │   ├── onboarding/                   — чи пройдено знайомство / зберегти проходження
@@ -82,11 +115,12 @@ shared/src/commonMain/kotlin/com/sofiia/luxuryboutique/
 │   ├── theme/                        — кольори, шрифти, форми
 │   ├── navigation/                   — ключі екранів для Navigation 3
 │   ├── onboarding/                   — екран знайомства (Pager, MVI)
-│   ├── login/                        — екран входу (MVI, валідація)
+│   ├── login/                        — екран входу (MVI, валідація, помилки)
+│   ├── home/                         — домашня сторінка після входу
 │   ├── catalog/                      — каталог (MVI)
 │   ├── AppViewModel.kt               — вибір стартового екрана
-│   └── App.kt                        — NavDisplay: знайомство → вхід → каталог
-└── di/AppModule.kt                   — Koin
+│   └── App.kt                        — NavDisplay: знайомство → вхід → домашня → каталог
+└── di/                               — Koin: AppModule.kt + PlatformModule (KSafe для кожної платформи)
 ```
 
 ## Запуск

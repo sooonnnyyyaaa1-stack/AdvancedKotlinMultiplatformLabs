@@ -48,6 +48,7 @@ import com.sofiia.luxuryboutique.domain.settings.RegisterVisitUseCase
 import com.sofiia.luxuryboutique.domain.settings.SaveSelectedCategoryUseCase
 import com.sofiia.luxuryboutique.presentation.AppViewModel
 import com.sofiia.luxuryboutique.presentation.catalog.CatalogViewModel
+import com.sofiia.luxuryboutique.presentation.home.HomeViewModel
 import com.sofiia.luxuryboutique.presentation.login.LoginViewModel
 import com.sofiia.luxuryboutique.presentation.onboarding.OnboardingViewModel
 
@@ -164,5 +165,6 @@ val appModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::LoginViewModel)
+    viewModelOf(::HomeViewModel)
     viewModelOf(::CatalogViewModel)
 }
