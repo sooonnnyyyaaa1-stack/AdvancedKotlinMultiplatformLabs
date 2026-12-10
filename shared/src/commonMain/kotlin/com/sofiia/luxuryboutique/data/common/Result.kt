@@ -8,7 +8,11 @@ import kotlinx.serialization.SerializationException
 
 internal sealed class Result<out T>  {
     data class Success<T>(val data: T) : Result<T>()
-    data class Failure(val errorMessage: String) : Result<Nothing>()
+    /**
+     * @param code HTTP-код відповіді сервера; null, якщо до сервера не вдалося достукатися
+     * (немає інтернету, тайм-аут тощо).
+     */
+    data class Failure(val errorMessage: String, val code: Int? = null) : Result<Nothing>()
 }
 
 internal inline fun <T> Result<T>.onSuccess(action: (T) -> Unit): Result<T> {
@@ -28,7 +32,7 @@ internal inline fun <T> Result<T>.onFailure(action: (String) -> Unit): Result<T>
 internal inline fun <T, R> Result<T>.map(transform: (T) -> R): Result<R> {
     return when (this) {
         is Result.Success -> Result.Success(transform(data))
-        is Result.Failure -> Result.Failure(errorMessage)
+        is Result.Failure -> this
     }
 }
 
@@ -39,12 +43,12 @@ internal suspend inline fun <reified T> HttpResponse.handleResponse(): Result<T>
                 val result = if (T::class == Unit::class) Unit as T else body<T>()
                 Result.Success(result)
             } catch (e: SerializationException) {
-                Result.Failure("Serialization error: ${e.message}")
+                Result.Failure("Serialization error: ${e.message}", code = status.value)
             }
         }
         else -> {
             val errorBody = bodyAsText()
-            Result.Failure("Error ${status.value}: $errorBody")
+            Result.Failure("Error ${status.value}: $errorBody", code = status.value)
         }
     }
 }

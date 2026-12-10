@@ -3,6 +3,7 @@ package com.sofiia.luxuryboutique.di
 import co.touchlab.kermit.Logger as KermitLogger
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
@@ -13,13 +14,23 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import com.sofiia.luxuryboutique.data.auth.AppAuthRepository
+import com.sofiia.luxuryboutique.data.auth.service.AppAuthApiService
+import com.sofiia.luxuryboutique.data.auth.service.AuthApiService
 import com.sofiia.luxuryboutique.data.local.preferences.AppPreferencesRepository
 import com.sofiia.luxuryboutique.data.security.AppSecureStorage
 import com.sofiia.luxuryboutique.data.security.SecureStorage
 import com.sofiia.luxuryboutique.data.products.AppProductRepository
 import com.sofiia.luxuryboutique.data.products.service.AppProductApiService
 import com.sofiia.luxuryboutique.data.products.service.ProductApiService
+import com.sofiia.luxuryboutique.domain.auth.AuthRepository
+import com.sofiia.luxuryboutique.domain.auth.login.LoginUseCase
+import com.sofiia.luxuryboutique.domain.auth.logout.LogoutUseCase
+import com.sofiia.luxuryboutique.domain.auth.session.IsAuthorizedUseCase
+import com.sofiia.luxuryboutique.domain.auth.session.ObserveSessionExpiredUseCase
+import com.sofiia.luxuryboutique.domain.auth.user.ObtainCurrentUserUseCase
 import com.sofiia.luxuryboutique.domain.onboarding.IsOnboardingPassedUseCase
 import com.sofiia.luxuryboutique.domain.onboarding.MarkOnboardingPassedUseCase
 import com.sofiia.luxuryboutique.domain.preferences.PreferencesRepository
@@ -41,28 +52,49 @@ val secureModule = module {
     singleOf(::AppSecureStorage) { bind<SecureStorage>() }
 }
 
-val networkModule = module {
-    single {
-        HttpClient {
-            install(Logging) {
-                level = LogLevel.INFO
-                // Логи мережі виводимо через Kermit
-                logger = object : Logger {
-                    override fun log(message: String) {
-                        KermitLogger.withTag("Ktor").d { message }
-                    }
-                }
-            }
-            install(ContentNegotiation) {
-                json(Json {
-                    prettyPrint = true
-                    isLenient = true
-                    ignoreUnknownKeys = true
-                })
+/** Назва окремого клієнта для входу й оновлення токенів (без автоматичної авторизації). */
+internal const val AUTH_CLIENT = "authClient"
+
+/** Спільні налаштування для всіх HTTP-клієнтів: логування через Kermit і JSON. */
+private fun HttpClientConfig<*>.installCommonPlugins(tag: String) {
+    install(Logging) {
+        level = LogLevel.INFO
+        // Логи мережі виводимо через Kermit
+        logger = object : Logger {
+            override fun log(message: String) {
+                KermitLogger.withTag(tag).d { message }
             }
         }
     }
+    install(ContentNegotiation) {
+        json(Json {
+            prettyPrint = true
+            isLenient = true
+            ignoreUnknownKeys = true
+        })
+    }
+}
+
+val networkModule = module {
+    // Клієнт для входу та оновлення токенів
+    single(named(AUTH_CLIENT)) {
+        HttpClient {
+            installCommonPlugins("Ktor-Auth")
+        }
+    }
+    // Основний клієнт для всіх інших запитів
+    single {
+        HttpClient {
+            installCommonPlugins("Ktor")
+        }
+    }
     singleOf(::AppProductApiService) { bind<ProductApiService>() }
+    single<AuthApiService> {
+        AppAuthApiService(
+            authClient = get(named(AUTH_CLIENT)),
+            apiClient = get(),
+        )
+    }
 }
 
 val dataModule = module {
@@ -71,6 +103,7 @@ val dataModule = module {
     single<Settings> { Settings() }
     singleOf(::AppPreferencesRepository) { bind<PreferencesRepository>() }
     singleOf(::AppProductRepository) { bind<ProductRepository>() }
+    singleOf(::AppAuthRepository) { bind<AuthRepository>() }
 }
 
 val domainModule = module {
@@ -83,6 +116,11 @@ val domainModule = module {
     factoryOf(::ObtainSelectedCategoryUseCase)
     factoryOf(::SaveSelectedCategoryUseCase)
     factoryOf(::RegisterVisitUseCase)
+    factoryOf(::LoginUseCase)
+    factoryOf(::LogoutUseCase)
+    factoryOf(::IsAuthorizedUseCase)
+    factoryOf(::ObserveSessionExpiredUseCase)
+    factoryOf(::ObtainCurrentUserUseCase)
 }
 
 val appModule = module {
