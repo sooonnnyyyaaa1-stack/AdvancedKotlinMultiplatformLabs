@@ -79,7 +79,7 @@ val domainModule = module {
 }
 
 val appModule = module {
-    includes(networkModule, dataModule, domainModule)
+    includes(platformModule, networkModule, dataModule, domainModule)
     viewModelOf(::AppViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::LoginViewModel)
